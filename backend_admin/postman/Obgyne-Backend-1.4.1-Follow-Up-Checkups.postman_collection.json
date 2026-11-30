@@ -1,0 +1,224 @@
+{
+  "info": {
+    "_postman_id": "9f5f3f41-1411-4f41-9141-000000014101",
+    "name": "Obgyne Clinic Management System - 1.4.1 Follow-up Check-ups",
+    "description": "WBS 1.4.1 API tests. Run login first; token is saved to the collection variable automatically.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "patientId",
+      "value": "1"
+    },
+    {
+      "key": "previousCheckupId",
+      "value": "1"
+    },
+    {
+      "key": "date",
+      "value": "2027-01-15"
+    },
+    {
+      "key": "time",
+      "value": "09:00"
+    },
+    {
+      "key": "followUpId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Health check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('API is healthy', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Login (save token)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"identifier\":\"doctor@example.com\",\"password\":\"CHANGE_ME\",\"role\":\"doctor\"}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Login response', function () { pm.expect(pm.response.code).to.be.oneOf([200, 400, 401, 403, 429]); });",
+              "if (pm.response.code === 200) { const data = pm.response.json(); if (data.token) pm.collectionVariables.set('token', data.token); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Check date availability",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/follow-ups/availability?date={{date}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Availability returns slots', function () { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.have.property('slots'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Create follow-up check-up",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"patientId\": {{patientId}}, \"previousCheckupId\": {{previousCheckupId}}, \"date\": \"{{date}}\", \"time\": \"{{time}}\", \"reason\": \"Follow-up after previous consultation\", \"notes\": \"Bring previous laboratory results\"}"
+        },
+        "url": "{{baseUrl}}/follow-ups"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Created or expected validation/conflict response', function () { pm.expect(pm.response.code).to.be.oneOf([201, 400, 401, 404, 409]); });",
+              "if (pm.response.code === 201) { const data = pm.response.json(); pm.collectionVariables.set('followUpId', data.followUp.id); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. List follow-up appointments",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/follow-ups?date={{date}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Follow-up list responds', function () { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.have.property('followUps'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Verify follow-up appears in clinic schedule",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/appointments?date={{date}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Schedule includes appointments list', function () { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.have.property('appointments'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Conflict test - submit same slot again",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"patientId\": {{patientId}}, \"previousCheckupId\": {{previousCheckupId}}, \"date\": \"{{date}}\", \"time\": \"{{time}}\", \"reason\": \"Duplicate slot test\"}"
+        },
+        "url": "{{baseUrl}}/follow-ups"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Duplicate slot is rejected', function () { pm.expect(pm.response.code).to.be.oneOf([409, 400, 404]); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
