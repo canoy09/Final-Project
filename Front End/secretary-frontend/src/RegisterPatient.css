@@ -1,0 +1,200 @@
+/* ───────── Page + transparent clinic background ───────── */
+html { scroll-behavior: smooth; }
+
+.rp-page {
+  --sage: #55705b; --sage-d: #3f5845; --sage-l: #dfe8dc;
+  --brown: #5a3826; --ink: #29261f; --muted: #4a453c;
+  --line: rgba(90, 70, 50, .16); --err: #a63d2f;
+  --glass: rgba(255, 252, 246, .26);
+  --glass-strong: rgba(252, 249, 243, .72);
+  --ease: cubic-bezier(.22, .8, .24, 1);
+
+  position: relative; isolation: isolate;
+  min-height: 100vh; color: var(--ink); text-align: left;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+}
+.rp-page { background: #f3eee5; }        /* soft cream base the faded photo sits on */
+.rp-page::before {                       /* blurred, see-through clinic photo */
+  content: ''; position: fixed; inset: -40px; z-index: -1;
+  background: linear-gradient(rgba(255, 255, 255, .10), rgba(255, 255, 255, .10)), var(--rp-bg) 60% center / cover no-repeat;
+  filter: blur(9px) saturate(1.1);       /* change 9px for more / less blur */
+  opacity: 1;                            /* lower (e.g. .7) to fade the photo more */
+  animation: rp-bg-in 1.2s var(--ease) both;
+}
+.rp-page *, .rp-page *::before, .rp-page *::after { box-sizing: border-box; }
+.rp-page h1, .rp-page h2, .rp-brand strong { font-family: Georgia, 'Times New Roman', serif; }
+
+@keyframes rp-bg-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rp-rise  { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes rp-pop   { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes rp-drop  { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+/* ───────── Header (clear glass) ───────── */
+.rp-bar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding: 12px clamp(16px, 4vw, 48px);
+  background: rgba(255, 252, 246, .18);
+  backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border-bottom: 1px solid rgba(255, 255, 255, .5);
+  animation: rp-drop .6s var(--ease) both;
+}
+.rp-brand { display: flex; align-items: center; gap: 12px; }
+.rp-mark {
+  width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid var(--brown);
+  display: grid; place-items: center; font: 700 22px Georgia, serif; color: var(--brown);
+  background: rgba(255, 255, 255, .45);
+}
+.rp-brand strong { display: block; color: var(--brown); font-size: 16px; line-height: 1.2; }
+.rp-brand small { color: var(--muted); letter-spacing: .08em; text-transform: uppercase; font-size: 11px; }
+.rp-role {
+  color: var(--sage-d); font-weight: 600; font-size: 14px;
+  padding: 7px 14px; border-radius: 99px; background: rgba(255, 255, 255, .3); border: 1px solid rgba(255, 255, 255, .55);
+}
+
+/* ───────── Layout ───────── */
+.rp-main {
+  display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start;
+  max-width: 1120px; margin: 0 auto; padding: 32px clamp(16px, 4vw, 48px) 64px;
+}
+.rp-main-done { grid-template-columns: minmax(0, 720px); justify-content: center; }
+
+/* ───────── Glass cards ───────── */
+.rp-card {
+  background: var(--glass);
+  backdrop-filter: blur(26px) saturate(1.6); -webkit-backdrop-filter: blur(26px) saturate(1.6);
+  border: 1px solid rgba(255, 255, 255, .55); border-radius: 24px;
+  box-shadow: 0 16px 44px rgba(30, 30, 20, .12), inset 0 1px 0 rgba(255, 255, 255, .6);
+  animation: rp-rise .7s var(--ease) both;
+}
+.rp-form { padding: clamp(20px, 3vw, 38px); }
+.rp-side { animation-delay: .12s; position: sticky; top: 88px; padding: 26px; }
+
+.rp-title h1 { margin: 0 0 4px; font-size: 32px; font-weight: 600; color: #36503f; letter-spacing: 0; }
+.rp-title p { margin: 0 0 22px; color: var(--muted); }
+
+/* ───────── Sections ───────── */
+.rp-page fieldset { border: 0; margin: 0 0 10px; padding: 20px 0 0; border-top: 1px solid var(--line); min-width: 0; }
+.rp-page legend {
+  float: left; width: 100%; margin-bottom: 14px; padding: 0;
+  font: 600 18px Georgia, serif; color: var(--brown);
+  display: flex; align-items: center; gap: 10px;
+}
+.rp-page legend::before { content: ''; width: 4px; height: 18px; border-radius: 4px; background: var(--sage); }
+.rp-grid { clear: both; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.rp-wide { grid-column: span 3; }
+
+/* ───────── Fields ───────── */
+.rp-field label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 13.5px; color: #2b2720; text-shadow: 0 1px 0 rgba(255, 255, 255, .5); }
+.rp-req { color: var(--err); }
+.rp-field input, .rp-field select, .rp-field textarea {
+  width: 100%; padding: 12px 14px; font: inherit; color: var(--ink);
+  background: rgba(255, 255, 255, .42);
+  border: 1px solid rgba(90, 70, 50, .22); border-radius: 12px;
+  transition: background .25s var(--ease), border-color .25s var(--ease), box-shadow .25s var(--ease), transform .25s var(--ease);
+}
+.rp-field select {
+  appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 38px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2355705b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center;
+}
+.rp-field textarea { resize: vertical; min-height: 88px; }
+.rp-field input::placeholder, .rp-field textarea::placeholder { color: #9a9285; }
+.rp-field input:hover, .rp-field select:hover, .rp-field textarea:hover { background: rgba(255, 255, 255, .6); }
+.rp-field input:focus, .rp-field select:focus, .rp-field textarea:focus {
+  outline: none; background: rgba(255, 255, 255, .92); border-color: var(--sage);
+  box-shadow: 0 0 0 4px rgba(85, 112, 91, .2), 0 6px 16px rgba(60, 80, 60, .1);
+  transform: translateY(-1px);
+}
+.rp-has-error input, .rp-has-error select { border-color: var(--err); background: rgba(255, 246, 243, .85); }
+.rp-error { margin: 6px 0 0; color: var(--err); font-size: 13px; animation: rp-drop .3s var(--ease) both; }
+
+.rp-dup {
+  margin-bottom: 18px; padding: 13px 16px; border-radius: 12px; line-height: 1.5;
+  background: rgba(251, 238, 234, .85); border: 1px solid #e3b7ae; color: var(--err);
+  animation: rp-drop .35s var(--ease) both;
+}
+
+/* read-only field (Sex is always Female) */
+.rp-field input.rp-locked, .rp-field input.rp-locked:hover {
+  background: rgba(223, 232, 220, .6); color: var(--sage-d); font-weight: 600; cursor: default;
+  border-color: rgba(85, 112, 91, .3); box-shadow: none; transform: none;
+}
+
+/* ───────── Buttons ───────── */
+.rp-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+.rp-btn {
+  padding: 13px 28px; border: 0; border-radius: 14px; cursor: pointer;
+  font: 600 16px 'Segoe UI', system-ui, sans-serif; color: #fff;
+  background: linear-gradient(180deg, #62806a, var(--sage));
+  box-shadow: 0 8px 20px rgba(60, 90, 65, .28);
+  transition: transform .25s var(--ease), box-shadow .25s var(--ease), background .25s var(--ease), opacity .25s;
+}
+.rp-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(60, 90, 65, .34); background: linear-gradient(180deg, #58745f, var(--sage-d)); }
+.rp-btn:active:not(:disabled) { transform: translateY(0) scale(.98); }
+.rp-btn:disabled { opacity: .65; cursor: progress; }
+.rp-btn:focus-visible { outline: 3px solid rgba(85, 112, 91, .45); outline-offset: 3px; }
+.rp-btn-ghost { background: rgba(255, 255, 255, .45); color: var(--sage-d); border: 1px solid rgba(85, 112, 91, .5); box-shadow: none; }
+.rp-btn-ghost:hover:not(:disabled) { background: rgba(255, 255, 255, .8); box-shadow: 0 8px 18px rgba(60, 90, 65, .14); }
+
+/* ───────── Summary side card ───────── */
+.rp-side h2 { margin: 0; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.rp-side-name { margin: 8px 0 18px; font: 600 22px/1.25 Georgia, serif; color: #36503f; min-height: 28px; overflow-wrap: anywhere; transition: color .3s; }
+.rp-side-list { list-style: none; margin: 0 0 22px; padding: 0; border-top: 1px solid var(--line); }
+.rp-side-list li { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); font-weight: 600; }
+.rp-side-list span { color: var(--muted); font-weight: 400; }
+.rp-progress-label { display: flex; justify-content: space-between; margin-bottom: 9px; font-size: 14px; }
+.rp-bar-track { height: 9px; border-radius: 99px; background: rgba(90, 70, 50, .12); overflow: hidden; }
+.rp-bar-track div { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #7a9a80, var(--sage)); transition: width .6s var(--ease); }
+.rp-side-note { margin: 18px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+
+/* ───────── Success card ───────── */
+.rp-done { padding: clamp(22px, 4vw, 40px); }
+.rp-done-head { display: flex; gap: 16px; align-items: center; margin-bottom: 22px; }
+.rp-done-head h1 { margin: 0; font-size: 30px; font-weight: 600; color: #36503f; letter-spacing: 0; }
+.rp-done-head p { margin: 2px 0 0; color: var(--muted); }
+.rp-check {
+  flex: none; width: 54px; height: 54px; border-radius: 50%; color: #fff; font-size: 26px;
+  display: grid; place-items: center; background: linear-gradient(180deg, #62806a, var(--sage));
+  box-shadow: 0 8px 20px rgba(60, 90, 65, .3); animation: rp-pop .6s var(--ease) .15s both;
+}
+.rp-id {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap;
+  padding: 16px 20px; border-radius: 16px; background: rgba(223, 232, 220, .7); border: 1px solid rgba(160, 185, 160, .6);
+}
+.rp-id span { color: var(--muted); }
+.rp-id strong { font: 700 28px Georgia, serif; letter-spacing: .04em; color: var(--brown); }
+.rp-record { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 24px; }
+.rp-record dl { margin: 0; }
+.rp-record dt { margin-top: 15px; font-size: 12.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.rp-record dt:first-child { margin-top: 0; }
+.rp-record dd { margin: 3px 0 0; font-weight: 600; overflow-wrap: anywhere; }
+
+/* ───────── Responsive ───────── */
+@media (max-width: 760px) {
+  .rp-main { grid-template-columns: 1fr; gap: 18px; }
+  .rp-side { position: static; order: -1; padding: 20px; animation-delay: 0s; }
+  .rp-side-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; border: 0; margin-bottom: 16px; }
+  .rp-side-list li { flex-direction: column; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: rgba(255, 255, 255, .35); }
+  .rp-side-note { display: none; }
+  .rp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rp-wide { grid-column: span 2; }
+}
+@media (max-width: 520px) {
+  .rp-grid, .rp-record { grid-template-columns: 1fr; }
+  .rp-wide { grid-column: auto; }
+  .rp-side-list { grid-template-columns: 1fr; }
+  .rp-actions .rp-btn { width: 100%; }
+  .rp-role { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rp-page *, .rp-page *::before { animation: none !important; transition: none !important; }
+  html { scroll-behavior: auto; }
+}
+@media print {
+  .rp-bar, .rp-actions { display: none; }
+  .rp-page::before { display: none; }
+  .rp-card { box-shadow: none; background: #fff; backdrop-filter: none; animation: none; }
+}
