@@ -63,7 +63,45 @@ await check('Profile with token', 200, () => call('/api/patients/me', { auth: to
 await check('Profile without token', 401, () => call('/api/patients/me'))
 await check('Profile with bad token', 401, () => call('/api/patients/me', { auth: 'not-a-real-token' }))
 
-// Clean up the test patient so no junk is left in the database
+// ---- 3.2 Appointment scheduling ----
+console.log('\n-- Appointments --')
+await check('Availability without token', 401, () => call('/api/appointments/availability?date=2030-01-01'))
+await check('Availability with invalid date', 400, () => call('/api/appointments/availability?date=nope', { auth: token }))
+
+// Find the first date in the next 2 months that has a free slot
+let openDate = ''
+let openTime = ''
+for (const offset of [0, 1, 2]) {
+  const d = new Date()
+  d.setDate(1)
+  d.setMonth(d.getMonth() + offset)
+  const month = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+  const cal = await call(`/api/appointments/calendar?month=${month}`, { auth: token })
+  const day = cal.data.days?.find((x) => x.status === 'available')
+  if (day) { openDate = day.date; break }
+}
+if (!openDate) {
+  console.log('FAIL  No available date found. Did you import database.sql (clinic_schedule)?')
+  failed++
+} else {
+  const avail = await check('Availability for an open date', 200, () => call(`/api/appointments/availability?date=${openDate}`, { auth: token }),
+    (d) => d.status === 'available' && d.slots.some((s) => s.available))
+  openTime = avail?.data?.slots?.find((s) => s.available)?.time
+
+  const booking = { date: openDate, time: openTime, reason: 'Smoke test visit' }
+  await check('Book an appointment (pending)', 201, () => call('/api/appointments', { method: 'POST', auth: token, body: booking }),
+    (d) => d.appointment.status === 'pending')
+  await check('Same slot again is refused', 409, () => call('/api/appointments', { method: 'POST', auth: token, body: booking }))
+  await check('Booked slot now shows as unavailable', 200, () => call(`/api/appointments/availability?date=${openDate}`, { auth: token }),
+    (d) => d.slots.find((s) => s.time === openTime)?.available === false)
+  await check('Booking with a short reason', 400, () => call('/api/appointments', { method: 'POST', auth: token, body: { ...booking, reason: 'x' } }))
+  await check('View my appointments for that day', 200, () => call(`/api/appointments?date=${openDate}`, { auth: token }),
+    (d) => d.appointments.length === 1 && d.appointments[0].status === 'pending')
+  await check('Appointments for an empty day', 200, () => call('/api/appointments?date=2000-01-01', { auth: token }),
+    (d) => d.appointments.length === 0)
+}
+
+// Clean up the test patient (their appointments are deleted automatically) so no junk is left in the database
 try {
   await pool.query('DELETE FROM patients WHERE email = ?', [email])
   console.log('\nCleaned up the smoke test patient.')

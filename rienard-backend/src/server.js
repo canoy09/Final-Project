@@ -2,6 +2,8 @@ import 'dotenv/config'
 import express from 'express'
 import cors from 'cors'
 import patientRoutes from './routes/patients.js'
+import { createAppointmentsRouter } from './routes/appointments.js'
+import { appointmentsRepo } from './repo/appointments.js'
 import { pool } from './db.js'
 
 if (!process.env.JWT_SECRET) {
@@ -23,8 +25,17 @@ app.use(express.json())
 
 app.get('/api/health', (_req, res) => res.json({ status: 'ok' }))
 app.use('/api/patients', patientRoutes)
+app.use('/api/appointments', createAppointmentsRouter(appointmentsRepo))
 
 app.use((_req, res) => res.status(404).json({ message: 'Route not found.' }))
+
+// Bad JSON bodies etc. should get a JSON error, not an HTML page
+// eslint-disable-next-line no-unused-vars
+app.use((err, _req, res, _next) => {
+  if (err.type === 'entity.parse.failed') return res.status(400).json({ message: 'Invalid request body.' })
+  console.error(err)
+  res.status(500).json({ message: 'Server error. Please try again.' })
+})
 
 const port = process.env.PORT || 5000
 app.listen(port, async () => {

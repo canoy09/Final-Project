@@ -8,4 +8,6 @@ export const pool = mysql.createPool({
   database: process.env.DB_NAME || 'obgyne_clinic',
   waitForConnections: true,
   connectionLimit: 10,
+  // Return DATE/TIME as plain strings ('2026-12-01', '09:00:00') so time zones can't shift a date
+  dateStrings: true,
 })
