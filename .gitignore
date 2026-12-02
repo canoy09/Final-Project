@@ -5,3 +5,6 @@ dist/
 build/
 .DS_Store
 .git_backup/
+node_modules
+.env
+dist
