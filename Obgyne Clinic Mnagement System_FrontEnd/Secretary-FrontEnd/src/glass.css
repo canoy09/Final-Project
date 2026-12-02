@@ -1,0 +1,284 @@
+/* ==========================================================================
+   GLASS THEME - blurred backdrop + frosted, see-through panels.
+   Loaded LAST (see App.jsx) so it refines RegisterPatient.css / Medicine.css.
+   Tweak the knobs below to taste.
+   ========================================================================== */
+.rp-page {
+  --bg-blur: 12px;                 /* background blur amount */
+  --glass: rgba(255, 255, 255, .26);
+  --glass-hi: rgba(255, 255, 255, .42);
+  --glass-edge: rgba(255, 255, 255, .65);
+  --glass-blur: blur(26px) saturate(1.7);
+  --glass-shadow: 0 24px 60px rgba(35, 55, 45, .18), 0 2px 6px rgba(35, 55, 45, .06), inset 0 1px 0 rgba(255,255,255,.85), inset 0 -1px 0 rgba(255,255,255,.18);
+  --sage: #4f7a63; --sage-d: #356049; --sage-l: rgba(255,255,255,.5);
+  --accent-grad: linear-gradient(135deg, #6fa383 0%, #4f7a63 55%, #3d6a53 100%);
+  background: #eef3ec;
+}
+
+/* ---------- backdrop: blurred photo / art + soft tint ---------- */
+.rp-page::before {
+  background: url('./assets/clinic-bg.jpg') center / cover no-repeat, url('./assets/clinic-bg.svg') center / cover no-repeat;
+  filter: blur(var(--bg-blur)) saturate(1.2);
+  opacity: 1; inset: -60px;
+}
+.rp-page::after {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(160deg, rgba(255,255,255,.42), rgba(255,250,242,.22) 50%, rgba(40,70,55,.18));
+}
+
+/* ---------- header ---------- */
+.rp-bar {
+  margin: 14px clamp(12px, 3vw, 40px) 0; padding: 10px 18px; top: 14px; border-radius: 22px;
+  background: var(--glass); border: 1px solid var(--glass-edge);
+  backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
+}
+.rp-mark { background: var(--accent-grad); color: #fff; border: 0; box-shadow: 0 6px 16px rgba(60,100,80,.35), inset 0 1px 0 rgba(255,255,255,.4); }
+.rp-role { background: var(--glass-hi); border-color: var(--glass-edge); box-shadow: inset 0 1px 0 rgba(255,255,255,.7); }
+
+/* ---------- nav pill ---------- */
+.md-nav {
+  background: rgba(255,255,255,.22); border: 1px solid rgba(255,255,255,.55);
+  box-shadow: inset 0 2px 6px rgba(40,70,55,.08);
+}
+.md-nav a { position: relative; color: #2f4a3b; }
+.md-nav a:hover { background: rgba(255,255,255,.55); transform: translateY(-1px); }
+.md-nav a.is-active {
+  background: var(--accent-grad); color: #fff;
+  box-shadow: 0 6px 16px rgba(55,100,75,.4), inset 0 1px 0 rgba(255,255,255,.35);
+}
+
+/* ---------- glass panels ---------- */
+.rp-card, .md-panel {
+  background: linear-gradient(145deg, rgba(255,255,255,.40), rgba(255,255,255,.16));
+  border: 1px solid var(--glass-edge); border-radius: 28px;
+  backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
+}
+.rp-card:not(.rp-side) { position: relative; }
+.rp-card::before {            /* soft specular sheen across the top edge */
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,0) 28%);
+  -webkit-mask: linear-gradient(#000, transparent 60%); mask: linear-gradient(#000, transparent 60%);
+}
+.rp-card > * { position: relative; }
+.rp-title h1 { color: #264a37; text-shadow: 0 1px 0 rgba(255,255,255,.6); }
+.rp-page fieldset { border-top: 1px solid rgba(255,255,255,.55); }
+.rp-page legend::before { background: var(--accent-grad); width: 5px; box-shadow: 0 2px 8px rgba(70,110,85,.4); }
+
+/* ---------- inputs ---------- */
+.rp-field input, .rp-field select, .rp-field textarea {
+  background: rgba(255,255,255,.38); border: 1px solid rgba(255,255,255,.7); border-radius: 14px;
+  box-shadow: inset 0 2px 5px rgba(40,70,55,.08), 0 1px 0 rgba(255,255,255,.5);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.rp-field input:hover, .rp-field select:hover, .rp-field textarea:hover { background: rgba(255,255,255,.58); }
+.rp-field input:focus, .rp-field select:focus, .rp-field textarea:focus {
+  background: rgba(255,255,255,.85); border-color: #6fa383;
+  box-shadow: 0 0 0 4px rgba(79,122,99,.22), 0 10px 24px rgba(50,90,70,.14);
+}
+.rp-has-error input, .rp-has-error select { background: rgba(255,240,236,.7); }
+.rp-field input.rp-locked, .rp-field input.rp-locked:hover { background: rgba(255,255,255,.3); }
+
+/* ---------- buttons ---------- */
+.rp-btn {
+  position: relative; overflow: hidden; border-radius: 16px; letter-spacing: .01em;
+  background: var(--accent-grad);
+  box-shadow: 0 10px 24px rgba(55,100,75,.35), inset 0 1px 0 rgba(255,255,255,.4), inset 0 -2px 0 rgba(0,0,0,.08);
+}
+.rp-btn::after {               /* glossy sweep on hover */
+  content: ''; position: absolute; top: 0; left: -80%; width: 55%; height: 100%; transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.38), transparent); transition: left .6s var(--ease);
+}
+.rp-btn:hover:not(:disabled)::after { left: 130%; }
+.rp-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #78ad8c 0%, #558468 55%, #41705a 100%);
+  box-shadow: 0 16px 32px rgba(55,100,75,.42), inset 0 1px 0 rgba(255,255,255,.45);
+}
+.rp-btn-ghost {
+  color: #2f5441; background: rgba(255,255,255,.32); border: 1px solid rgba(255,255,255,.75);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 6px 16px rgba(40,70,55,.1), inset 0 1px 0 rgba(255,255,255,.8);
+}
+.rp-btn-ghost:hover:not(:disabled) { background: rgba(255,255,255,.6); box-shadow: 0 12px 26px rgba(40,70,55,.16), inset 0 1px 0 #fff; }
+.md-btn-danger { background: linear-gradient(135deg, #cd6a58, #a63d2f); box-shadow: 0 10px 24px rgba(166,61,47,.32), inset 0 1px 0 rgba(255,255,255,.35); }
+.md-mini, .md-chip, .md-quick button {
+  background: rgba(255,255,255,.34); border: 1px solid rgba(255,255,255,.75); color: #2f5441;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 3px 10px rgba(40,70,55,.08), inset 0 1px 0 rgba(255,255,255,.8);
+  transition: all .25s var(--ease);
+}
+.md-mini:hover:not(:disabled), .md-chip:hover, .md-quick button:hover:not(:disabled) { background: rgba(255,255,255,.7); transform: translateY(-2px); box-shadow: 0 10px 20px rgba(40,70,55,.14), inset 0 1px 0 #fff; }
+.md-mini-primary, .md-chip.is-on { background: var(--accent-grad); color: #fff; border-color: transparent; box-shadow: 0 8px 18px rgba(55,100,75,.35), inset 0 1px 0 rgba(255,255,255,.4); }
+.md-mini-primary:hover:not(:disabled) { background: linear-gradient(135deg, #78ad8c, #41705a); color: #fff; }
+.md-mini-danger { color: #a63d2f; }
+.md-icon-btn, .md-x { backdrop-filter: blur(8px); background: rgba(255,255,255,.4); border: 1px solid rgba(255,255,255,.7); transition: all .25s var(--ease); }
+.md-icon-btn:hover, .md-x:hover:not(:disabled) { background: rgba(255,255,255,.75); transform: rotate(90deg) scale(1.05); }
+
+/* ---------- stat tiles, chart, chips ---------- */
+.md-stat, .md-chart, .md-change, .md-total, .md-patient-chip, .md-restock-now, .rp-id, .md-cart li {
+  background: linear-gradient(145deg, rgba(255,255,255,.45), rgba(255,255,255,.18));
+  border: 1px solid rgba(255,255,255,.7);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 8px 22px rgba(40,70,55,.09), inset 0 1px 0 rgba(255,255,255,.85);
+  border-radius: 18px;
+}
+.md-stat { transition: transform .3s var(--ease), box-shadow .3s var(--ease); }
+.md-stat:hover { transform: translateY(-3px); box-shadow: 0 16px 32px rgba(40,70,55,.15), inset 0 1px 0 #fff; }
+.md-stat-warn { background: linear-gradient(145deg, rgba(255,236,185,.6), rgba(255,236,185,.25)); }
+.md-stat-bad  { background: linear-gradient(145deg, rgba(251,214,207,.65), rgba(251,214,207,.25)); }
+.md-cart li.has-warning { background: linear-gradient(145deg, rgba(255,236,185,.6), rgba(255,236,185,.25)); }
+.md-change.ok { background: linear-gradient(145deg, rgba(200,235,205,.65), rgba(200,235,205,.25)); }
+.md-change.short { background: linear-gradient(145deg, rgba(251,214,207,.65), rgba(251,214,207,.25)); }
+.md-bar span { background: linear-gradient(180deg, #8fbf9f, #4f7a63); box-shadow: 0 4px 10px rgba(55,100,75,.3); }
+.md-avatar { background: var(--accent-grad); box-shadow: 0 6px 14px rgba(55,100,75,.35), inset 0 1px 0 rgba(255,255,255,.4); }
+.rp-check { background: var(--accent-grad); }
+.rp-bar-track { background: rgba(255,255,255,.45); box-shadow: inset 0 1px 3px rgba(40,70,55,.15); }
+.rp-bar-track div { background: var(--accent-grad); box-shadow: 0 0 12px rgba(79,122,99,.5); }
+.rp-side-list li { border-color: rgba(255,255,255,.55); }
+.rp-side-list { border-color: rgba(255,255,255,.55); }
+.md-badge { backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.7); box-shadow: inset 0 1px 0 rgba(255,255,255,.7); }
+.md-alert { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-radius: 16px; box-shadow: 0 8px 20px rgba(40,70,55,.08); }
+
+/* ---------- tabs ---------- */
+.md-tabs { border-bottom-color: rgba(255,255,255,.6); }
+.md-tabs button.is-on { color: #264a37; border-bottom-color: #4f7a63; text-shadow: 0 0 14px rgba(255,255,255,.9); }
+
+/* ---------- tables ---------- */
+.md-table-wrap {
+  background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.7); border-radius: 20px;
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 10px 28px rgba(40,70,55,.1), inset 0 1px 0 rgba(255,255,255,.8);
+}
+.md-table th { background: rgba(255,255,255,.38); border-bottom: 1px solid rgba(255,255,255,.7); color: #4a5a50; }
+.md-table td { border-bottom: 1px solid rgba(255,255,255,.5); }
+.md-table tbody tr { transition: background .2s; }
+.md-table tbody tr:hover:not(.md-detail):not(.md-skel-row) { background: rgba(255,255,255,.5); }
+.md-tx.is-open, .md-detail td { background: rgba(255,255,255,.25); }
+.md-detail-list li { border-bottom-color: rgba(255,255,255,.7); }
+
+/* ---------- lists, combo, stepper ---------- */
+.md-pick-list { background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.7); border-radius: 18px; backdrop-filter: blur(12px); }
+.md-pick-list > li { border-bottom-color: rgba(255,255,255,.55); }
+.md-pick:hover:not(:disabled) { background: rgba(255,255,255,.55); }
+.md-combo-list {
+  background: rgba(255,255,255,.62); border: 1px solid rgba(255,255,255,.85);
+  backdrop-filter: blur(24px) saturate(1.6); -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: 0 24px 50px rgba(30,50,40,.22), inset 0 1px 0 #fff;
+}
+.md-combo-list li.is-active, .md-combo-list li:hover { background: rgba(255,255,255,.7); }
+.md-stepper { background: rgba(255,255,255,.4); border: 1px solid rgba(255,255,255,.8); border-radius: 14px; box-shadow: inset 0 2px 5px rgba(40,70,55,.08); }
+.md-stepper button { background: rgba(255,255,255,.4); }
+.md-stepper button:hover:not(:disabled) { background: rgba(255,255,255,.85); }
+.rp-page .md-stepper input { background: transparent; }
+
+/* ---------- modal ---------- */
+.md-overlay { background: rgba(30,50,42,.28); backdrop-filter: blur(10px) saturate(1.2); -webkit-backdrop-filter: blur(10px) saturate(1.2); }
+.md-modal {
+  background: linear-gradient(145deg, rgba(255,255,255,.62), rgba(255,255,255,.34));
+  border: 1px solid rgba(255,255,255,.85); border-radius: 28px;
+  backdrop-filter: blur(30px) saturate(1.7); -webkit-backdrop-filter: blur(30px) saturate(1.7);
+  box-shadow: 0 40px 90px rgba(20,40,30,.35), inset 0 1px 0 #fff;
+}
+.md-modal-foot { border-top-color: rgba(255,255,255,.6); }
+
+/* ---------- toasts ---------- */
+.md-toast { backdrop-filter: blur(18px) saturate(1.5); -webkit-backdrop-filter: blur(18px) saturate(1.5); border: 1px solid rgba(255,255,255,.4); border-radius: 16px; }
+.md-toast-success { background: rgba(47,107,63,.82); }
+.md-toast-error { background: rgba(166,61,47,.84); }
+
+/* ---------- scrollbars ---------- */
+.rp-page * { scrollbar-width: thin; scrollbar-color: rgba(79,122,99,.45) transparent; }
+
+/* ---------- browsers without backdrop-filter: stay readable ---------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .rp-card, .md-panel, .rp-bar, .md-modal, .md-table-wrap { background: rgba(250,247,241,.92); }
+}
+@media (max-width: 760px) { .rp-side { position: relative; } .rp-bar { margin: 8px 8px 0; top: 8px; border-radius: 18px; } .rp-card, .md-panel { border-radius: 22px; } }
+@media print { .rp-page::after { display: none; } .rp-card, .md-panel, .md-modal { background: #fff !important; } }
+
+/* ==========================================================================
+   v2 - layout polish: header grid, segmented controls, tidy action buttons
+   ========================================================================== */
+
+/* ---------- header: brand | centered nav | role ---------- */
+.rp-bar { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px 20px; }
+.md-nav { justify-self: center; flex-wrap: nowrap; }
+.md-nav a { white-space: nowrap; padding: 9px 20px; }
+.rp-role { justify-self: end; white-space: nowrap; }
+@media (max-width: 1180px) {
+  .rp-bar { grid-template-columns: 1fr auto; }
+  .md-nav { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; justify-content: center; overflow-x: auto; }
+}
+@media (max-width: 980px) { .rp-bar { grid-template-columns: 1fr; } .rp-bar .rp-role { display: none; } }
+@media (max-width: 520px) { .md-nav a { padding: 8px 12px; } }
+
+/* ---------- page head: title left, action right, aligned ---------- */
+.md-panel-head { align-items: center; }
+.md-panel-head > .rp-btn { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; flex: none; }
+.rp-btn svg, .md-mini svg { flex: none; }
+
+/* ---------- filter chips become a segmented control ---------- */
+.md-chips {
+  padding: 4px; gap: 2px; border-radius: 99px;
+  background: rgba(255,255,255,.22); border: 1px solid rgba(255,255,255,.6);
+  box-shadow: inset 0 2px 6px rgba(40,70,55,.08);
+}
+.md-chip { border: 0; box-shadow: none; background: transparent; backdrop-filter: none; padding: 8px 18px; }
+.md-chip:hover { background: rgba(255,255,255,.55); transform: none; box-shadow: none; }
+.md-chip.is-on { box-shadow: 0 6px 14px rgba(55,100,75,.35), inset 0 1px 0 rgba(255,255,255,.4); }
+
+/* ---------- search box with magnifier ---------- */
+.rp-page .rp-field.md-search input {
+  padding-left: 42px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%23567a63' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='M13 13l4 4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: 14px center;
+}
+
+/* ---------- inventory: one tidy row of actions ---------- */
+.md-table td:last-child, .md-table th:last-child { width: 1%; white-space: nowrap; }
+.md-actions { display: inline-flex; flex-wrap: nowrap; align-items: center; justify-content: flex-end; gap: 10px; }
+.md-restock { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 12px; }
+.md-seg {
+  display: inline-flex; border-radius: 12px; overflow: hidden;
+  background: rgba(255,255,255,.3); border: 1px solid rgba(255,255,255,.8);
+  box-shadow: 0 3px 10px rgba(40,70,55,.08), inset 0 1px 0 rgba(255,255,255,.8);
+}
+.md-seg button {
+  width: 38px; height: 34px; display: grid; place-items: center; border: 0; cursor: pointer;
+  background: transparent; color: #3b6350; transition: background .2s, color .2s;
+}
+.md-seg button + button { border-left: 1px solid rgba(255,255,255,.75); }
+.md-seg button:hover { background: rgba(255,255,255,.75); color: #264a37; }
+.md-seg button.is-danger:hover { background: rgba(251,214,207,.85); color: #a63d2f; }
+.md-seg button:focus-visible { outline: 3px solid rgba(85,112,91,.5); outline-offset: -3px; }
+.md-table td strong { color: #243b2f; }
+.md-table td:first-child { min-width: 200px; }
+
+/* ---------- stat tiles: accent edge ---------- */
+.md-stat { position: relative; overflow: hidden; }
+.md-stat::before { content: ''; position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px; border-radius: 0 4px 4px 0; background: var(--accent-grad); }
+.md-stat-warn::before { background: linear-gradient(#e8c45c, #c99a1f); }
+.md-stat-bad::before { background: linear-gradient(#d9745f, #a63d2f); }
+.md-stat span { padding-left: 6px; } .md-stat strong { padding-left: 6px; }
+
+/* ---------- long tables scroll inside the glass, header stays put ---------- */
+@media (min-width: 761px) {
+  .md-table-wrap { max-height: 58vh; overflow: auto; }
+  .md-table th { position: sticky; top: 0; z-index: 2; background: rgba(238,244,238,.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+}
+.md-table-wrap::-webkit-scrollbar { width: 10px; height: 10px; }
+.md-table-wrap::-webkit-scrollbar-thumb { background: rgba(79,122,99,.4); border-radius: 99px; border: 2px solid transparent; background-clip: padding-box; }
+
+/* ---------- form action rows + modal footers ---------- */
+.rp-actions { padding-top: 18px; border-top: 1px solid rgba(255,255,255,.55); }
+.md-modal-foot { align-items: center; }
+.md-modal-foot .rp-btn-ghost { margin-right: auto; }   /* Cancel on the left, main action on the right */
+.md-modal-foot .rp-btn-ghost:only-child { margin-right: 0; }
+
+/* ---------- mobile: actions wrap neatly ---------- */
+@media (max-width: 760px) {
+  .md-responsive .md-actions { justify-content: flex-start; flex-wrap: wrap; }
+  .md-responsive td:last-child { width: 100%; }
+  .md-table-wrap { max-height: none; }
+}
